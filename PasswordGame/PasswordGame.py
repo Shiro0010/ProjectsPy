@@ -5,6 +5,7 @@ import random
 import string
 import tkinter as tk
 from tkinter import messagebox, ttk
+from abc import ABC, abstractmethod
 
 # Bloque 2: Exceopciones personalizadas
 class ErrorCazador(Exception):
@@ -154,3 +155,94 @@ class Contrasena:
         }
     
 # Bloque 4: Jerarquia de cofres, clase cofre y sus metodos, herencia multinivel y demás.
+# Esta clase preciosamente como va a tener varias instancias, la voy a hacer abstracta 
+# para que no se pueda instanciar directamente y solo se pueda instanciar a traves de sus subclases.
+
+class Cofre(ABC):
+    """Clase base abstracta que define la plantilla obligatoria de cualquier cofre."""
+    def __init__(self, nombre: str, puntos: int, color_hex: str, icono: str = "📦"):
+        self.nombre = nombre
+        self.puntos = puntos
+        self.color_hex = color_hex
+        self.icono = icono
+
+    @abstractmethod
+    def abrir(self) -> str:
+        """Método abstracto y polimórfico: cada subclase DEBE implementarlo."""
+        pass
+    
+# En este bloque definimos los cofres comunes, raros y legendarios, cada uno con su propio mensaje al abrirse.
+class CofreComun(Cofre):
+    def __init__(self):
+        super().__init__("Cofre Común", 10, "#94a3b8", "🧰")
+
+    def abrir(self) -> str:
+        return f"{self.icono} Abriste un {self.nombre}. Botín sencillo asegurado: +{self.puntos} pts."
+
+
+class CofreRaro(Cofre):
+    def __init__(self):
+        super().__init__("Cofre Raro", 25, "#38bdf8", "💎")
+
+    def abrir(self) -> str:
+        return f"{self.icono} ¡Excelente forja! Abriste un {self.nombre}: +{self.puntos} pts."
+
+
+class CofreLegendario(Cofre):
+    def __init__(self):
+        super().__init__("Cofre Legendario", 50, "#facc15", "👑")
+
+    def abrir(self) -> str:
+        return f"{self.icono} ¡PASSWOR-NDERFUL! {self.nombre} desbloqueado: +{self.puntos} pts."
+
+
+# en este bloque definimos los cofres de castigo, que heredan de Cofre y tienen un mensaje distinto al abrirse.
+#ademas de que aplicamos los principios de herencia multinivel y polimorfismo, para que cada cofre tenga su propio comportamiento al abrirse.
+class CofreMaldito(Cofre):
+    """Primer nivel de castigo: clave corrupta (4-5 repeticiones o error de forja)."""
+    def __init__(
+        self,
+        nombre: str = "Cofre Maldito",
+        puntos: int = -20,
+        color_hex: str = "#ef4444",
+        icono: str = "💀"
+    ):
+        super().__init__(nombre, puntos, color_hex, icono)
+
+    def abrir(self) -> str:
+        return f"{self.icono} ¡Trampa activada! {self.nombre} drenó {abs(self.puntos)} pts."
+
+
+class CofreEndemoniado(CofreMaldito):
+    """Segundo nivel (hereda de CofreMaldito): duplica el castigo (-40 pts)."""
+    def __init__(
+        self,
+        nombre: str = "Cofre Endemoniado",
+        puntos: int = -40,
+        color_hex: str = "#991b1b",
+        icono: str = "👹"
+    ):
+        super().__init__(nombre, puntos, color_hex, icono)
+
+    def abrir(self) -> str:
+        return (
+            f"{self.icono} ¡IRA DEL ABISMO! El {self.nombre} rompió tus defensas: "
+            f"{self.puntos} pts."
+        )
+
+
+class TesoroDelCaos(CofreEndemoniado):
+    """Tercer nivel (hereda de CofreEndemoniado): castigo máximo por campo vacío (-100 pts)."""
+    def __init__(self):
+        super().__init__(
+            nombre="Tesoro del Caos",
+            puntos=-100,
+            color_hex="#581c87",
+            icono="☠️"
+        )
+
+    def abrir(self) -> str:
+        return (
+            f"{self.icono} ¡EL VACÍO TE HA DEVORADO! {self.nombre} desatado: "
+            f"{self.puntos} pts."
+        )

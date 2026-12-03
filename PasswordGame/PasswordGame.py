@@ -1,6 +1,8 @@
-#張り切っていこう！ (Harikitte ikou!)
+# 張り切っていこう！ (Harikitte ikou!)
+# Kevyn al fallo
 # Para este codigo, voy a dividir el codigo en bloques para que sea mas facil de leer y entender.
 # Empezamos con el bloque de importaciones y configuraciones iniciales.
+
 import random
 import string
 import tkinter as tk
@@ -243,6 +245,87 @@ class TesoroDelCaos(CofreEndemoniado):
 
     def abrir(self) -> str:
         return (
-            f"{self.icono} ¡EL VACÍO TE HA DEVORADO! {self.nombre} desatado: "
+            f"{self.icono} ¡EL VACÍO TE HA DEVORADO! {self.nombre} Has perdido: "
             f"{self.puntos} pts."
         )
+
+# Bloque 5: Clase GuardianContrasenas y JuegoCazador. 
+
+class GuardianContrasenas: 
+    """Esta clase va a gestionar los comportamientos del mini boss del juego, uehehe"""
+    
+    def __init__(self):
+        # Constructor de la clase del guardian
+        self.nombre = "PassLord - Guardian de las contraseñas"
+        self.victorias_jugador = 0 
+        self.derrotas_jugador = 0 
+        self.asalto_actual = 0
+        self.clave_actual = Contrasena | None = None
+        
+    def reiniciar(self):
+        # Este método es el Play Again de este juegazo
+        self.victorias_jugador = 0
+        self.derrotas_jugador = 0
+        self.asalto_actual = 0
+        self.clave_actual = None
+    
+    def preparar_asalto(self) -> Contrasena:
+        # Con esta funcion el guardian prepara su contraseña para desafiarte pa
+        self.asalto_actual += 1
+        while True:
+            candidata = Contrasena()
+            candidata.generar_aleatoria(random.randint(8, 16))
+            
+            try:
+                candidata.analizar_integridad(modo_duelo=True)
+                self.clave_actual = candidata
+                return candidata
+            
+            except ErrorCazador:
+                # Si la contraseña no es válida, generamos otra hasta que sea aceptable
+                continue
+    
+    def evaluar_asalto(self, texto_manual: str) -> dict:
+        """
+        Evalúa la contraseña escrita manualmente por el jugador contra la del Guardián.
+        Retorna un diccionario con el veredicto del asalto y el estado global del duelo.
+        """
+        try:
+            #validamos de forma estricta la contraseña del jugador
+            clave_jugador = Contrasena(texto_manual.strip())
+            clave_jugador.analizar_integridad(modo_duelo=True)
+            
+            #ahora comparamos la contraseña del jugador con la del guardian
+            #Es un choque de poder criptográfico! xd
+            if clave_jugador.poder > self.clave_actual.poder:
+                self.victorias_jugador += 1
+                gano_asalto = True
+                motivo = (f"¡Victoria! Tu poder de clave({clave_jugador.poder}) supera al del Guardián ({self.clave_actual.poder}).")
+                
+            else:
+                self.derrotas_jugador += 1
+                gano_asalto = False 
+                motivo = (f"¡Derrota! Tu poder de clave({clave_jugador.poder}) no supera al del Guardián ({self.clave_actual.poder}).")
+                
+        except ErrorCazador as error:
+            #al ser un duelo estricto, no hay tolerancia a errores.
+            self.derrotas_jugador += 1
+            gano_asalto = False
+            motivo = f"Clave Defectuosa en combate! el guardian te ha superado! {error.mensaje}"
+        
+        #Evaluamos el estado del duelo para determinar si el jugador ha ganado, perdido o si el duelo continúa.
+        if self.victorias_jugador >= 2:
+            estado_duelo = "VICTORIA_DUELO"
+        elif self.derrotas_jugador >= 2:
+            estado_duelo = "GAME_OVER"
+        else:
+            estado_duelo = "CONTINUA_EL_DUELO"
+        
+        #retornamos un diccionario con el resultado del asalto y el estado del duelo.
+        return {
+            "gano_asalto": gano_asalto,
+            "motivo": motivo,
+            "estado_duelo": estado_duelo,
+            "marcador": f"{self.victorias_jugador} - {self.derrotas_jugador}",
+            "asalto": self.asalto_actual,
+        }

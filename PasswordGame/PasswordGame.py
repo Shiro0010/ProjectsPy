@@ -159,7 +159,7 @@ class Contrasena:
         # los cofres legendarios (tope máximo: Cofre Raro)
         limitada_a_raro = 1 <= self.repeticiones <= 3
         if limitada_a_raro:
-            self.poder = int(self.poder * (2 / 3))
+            self.poder = int(self.poder * (3 / 4))  # Reducción de poder a 75% si hay repeticiones leves
 
         return {
             "valida": True,
